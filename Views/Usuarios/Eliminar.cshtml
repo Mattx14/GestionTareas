@@ -1,0 +1,60 @@
+@model GestionTareas.Models.Usuario
+
+@{
+    ViewData["Title"] = "Eliminar Usuario";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h3 class="mb-0">
+                    <i class="fas fa-exclamation-triangle"></i> Eliminar Usuario
+                </h3>
+            </div>
+            <div class="card-body">
+                <h5>¿Estás seguro de que quieres eliminar este usuario?</h5>
+
+                <div class="alert alert-warning">
+                    <strong>@Model.Nombre</strong>
+                    <br />
+                    <small class="text-muted">@Model.Email</small>
+                </div>
+
+                <dl class="row">
+                    <dt class="col-sm-4">Email:</dt>
+                    <dd class="col-sm-8">@Model.Email</dd>
+
+                    <dt class="col-sm-4">Rol:</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge @(Model.Rol == "administrador" ? "bg-danger" : "bg-primary")">
+                            @Model.Rol
+                        </span>
+                    </dd>
+
+                    <dt class="col-sm-4">Fecha Registro:</dt>
+                    <dd class="col-sm-8">@Model.FechaRegistro.ToShortDateString()</dd>
+                </dl>
+
+                <div class="alert alert-info">
+                    <small>
+                        <i class="fas fa-info-circle"></i>
+                        Al eliminar este usuario, también se eliminarán todas sus tareas.
+                    </small>
+                </div>
+
+                <form asp-action="Eliminar" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="@Url.Action("Index")" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Eliminar Usuario
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

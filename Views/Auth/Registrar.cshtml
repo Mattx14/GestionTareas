@@ -1,0 +1,76 @@
+@model GestionTareas.Models.Usuario
+
+@{
+    ViewData["Title"] = "Registrar Usuario";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="text-center mb-0">
+                    <i class="fas fa-user-plus"></i> Registrar Usuario
+                </h3>
+            </div>
+            <div class="card-body">
+                <form asp-action="Registrar">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label asp-for="Nombre" class="form-label">Nombre Completo</label>
+                        <input asp-for="Nombre" class="form-control" placeholder="Ingresa tu nombre completo" />
+                        <span asp-validation-for="Nombre" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">Correo Electrónico</label>
+                        <input asp-for="Email" class="form-control" placeholder="ejemplo@correo.com" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label">Contraseña</label>
+                        <input asp-for="Password" type="password" class="form-control"
+                            placeholder="Mínimo 6 caracteres" />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+
+                    
+                    <div class="mb-3">
+                        <label asp-for="Rol" class="form-label">Tipo de Usuario</label>
+                        <select asp-for="Rol" class="form-select">
+                            <option value="usuario">Usuario Normal</option>
+                            <option value="administrador">Administrador</option>
+                        </select>
+                        <span asp-validation-for="Rol" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-user-plus"></i> Registrarse
+                        </button>
+                    </div>
+                </form>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger mt-3">
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                    </div>
+                }
+
+                <div class="text-center mt-3">
+                    <a href="@Url.Action("Login", "Auth")" class="text-decoration-none">
+                        ¿Ya tienes cuenta? Inicia Sesión
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

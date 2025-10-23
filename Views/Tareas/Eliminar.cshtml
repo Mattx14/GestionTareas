@@ -1,0 +1,85 @@
+@model GestionTareas.Models.Tarea
+
+@{
+    ViewData["Title"] = "Eliminar Tarea";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h3 class="mb-0">
+                    <i class="fas fa-exclamation-triangle"></i> Eliminar Tarea
+                </h3>
+            </div>
+            <div class="card-body">
+                <h5>¿Estás seguro de que quieres eliminar esta tarea?</h5>
+
+                <div class="alert alert-warning">
+                    <strong>@Model.Titulo</strong>
+                    <br />
+                    <small class="text-muted">
+                        @(string.IsNullOrEmpty(Model.Descripcion) ? "Sin descripción" : Model.Descripcion)
+                    </small>
+                </div>
+
+                <dl class="row">
+                    <dt class="col-sm-4">Categoría:</dt>
+                    <dd class="col-sm-8">@Model.Categoria</dd>
+
+                    <dt class="col-sm-4">Prioridad:</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge @GetPriorityBadgeClass(Model.Prioridad)">@Model.Prioridad</span>
+                    </dd>
+
+                    <dt class="col-sm-4">Estado:</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge @GetEstadoBadgeClass(Model.Estado)">@Model.Estado</span>
+                    </dd>
+
+                    @if (Model.FechaVencimiento.HasValue)
+                    {
+                        <dt class="col-sm-4">Fecha Vencimiento:</dt>
+                        <dd class="col-sm-8">@Model.FechaVencimiento.Value.ToShortDateString()</dd>
+                    }
+                </dl>
+
+
+                <form asp-action="Eliminar" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="@Url.Action("Index")" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetPriorityBadgeClass(string prioridad)
+    {
+        return prioridad switch
+        {
+            "Alta" => "bg-danger",
+            "Media" => "bg-warning",
+            "Baja" => "bg-success",
+            _ => "bg-secondary"
+        };
+    }
+
+    string GetEstadoBadgeClass(string estado)
+    {
+        return estado switch
+        {
+            "Completada" => "bg-success",
+            "En Progreso" => "bg-warning",
+            _ => "bg-secondary"
+        };
+    }
+}

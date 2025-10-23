@@ -1,0 +1,163 @@
+@model IEnumerable<GestionTareas.Models.Tarea>
+
+@{
+    ViewData["Title"] = "Mis Tareas";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-tasks"></i> Mis Tareas
+    </h2>
+    <a href="@Url.Action("Crear", "Tareas")" class="btn btn-success">
+        <i class="fas fa-plus"></i> Nueva Tarea
+    </a>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-filter"></i> Filtros
+        </h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Estado</label>
+                <select name="estado" class="form-select">
+                    <option value="">Todos los estados</option>
+                    @foreach (var estado in ViewBag.Estados)
+                    {
+                        <option value="@estado">@estado</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Categoría</label>
+                <select name="categoria" class="form-select">
+                    <option value="">Todas las categorías</option>
+                    @foreach (var categoria in ViewBag.Categorias)
+                    {
+                        <option value="@categoria">@categoria</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Prioridad</label>
+                <select name="prioridad" class="form-select">
+                    <option value="">Todas las prioridades</option>
+                    @foreach (var prioridad in ViewBag.Prioridades)
+                    {
+                        <option value="@prioridad">@prioridad</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Fecha Vencimiento</label>
+                <div class="input-group">
+                    <input type="date" name="fechaInicio" class="form-control" placeholder="Desde">
+                    <input type="date" name="fechaFin" class="form-control" placeholder="Hasta">
+                </div>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+                <a href="@Url.Action("Index")" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Limpiar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Lista de Tareas -->
+<div class="row">
+    @foreach (var tarea in Model)
+    {
+        <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card h-100 @GetCardClass(tarea)">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span class="badge @GetPriorityBadgeClass(tarea.Prioridad)">@tarea.Prioridad</span>
+                    <span class="badge @GetEstadoBadgeClass(tarea.Estado)">@tarea.Estado</span>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">@tarea.Titulo</h5>
+                    <p class="card-text">@(string.IsNullOrEmpty(tarea.Descripcion) ? "Sin descripción" : tarea.Descripcion)</p>
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="fas fa-tag"></i> @tarea.Categoria
+                        </small>
+                    </div>
+                    @if (tarea.FechaVencimiento.HasValue)
+                    {
+                        <div class="mb-2">
+                            <small class="@(tarea.FechaVencimiento < DateTime.Today && tarea.Estado != "Completada" ? "text-danger" : "text-muted")">
+                                <i class="fas fa-calendar"></i> Vence: @tarea.FechaVencimiento.Value.ToShortDateString()
+                            </small>
+                        </div>
+                    }
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="fas fa-clock"></i> Creada: @tarea.FechaCreacion.ToShortDateString()
+                        </small>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="btn-group btn-group-sm w-100">
+                        <a href="@Url.Action("Editar", new { id = tarea.Id })" class="btn btn-outline-primary">
+                            <i class="fas fa-edit"></i> Editar
+                        </a>
+                        <a href="@Url.Action("Eliminar", new { id = tarea.Id })" class="btn btn-outline-danger">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center">
+        <h4><i class="fas fa-info-circle"></i> No hay tareas registradas</h4>
+        <p>Comienza creando tu primera tarea.</p>
+        <a href="@Url.Action("Crear")" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Crear Tarea
+        </a>
+    </div>
+}
+
+@functions {
+    string GetCardClass(Tarea tarea)
+    {
+        return tarea.Estado switch
+        {
+            "Completada" => "border-success",
+            "En Progreso" => "border-warning",
+            _ => "border-primary"
+        };
+    }
+
+    string GetPriorityBadgeClass(string prioridad)
+    {
+        return prioridad switch
+        {
+            "Alta" => "bg-danger",
+            "Media" => "bg-warning",
+            "Baja" => "bg-success",
+            _ => "bg-secondary"
+        };
+    }
+
+    string GetEstadoBadgeClass(string estado)
+    {
+        return estado switch
+        {
+            "Completada" => "bg-success",
+            "En Progreso" => "bg-warning",
+            _ => "bg-secondary"
+        };
+    }
+}
